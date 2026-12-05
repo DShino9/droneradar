@@ -53,6 +53,8 @@
         document.body.appendChild(b); }
       b.textContent = 'n=' + (++n) + ' screen ' + screen.width + 'x' + screen.height +
         ' touch ' + navigator.maxTouchPoints + ' o ' + (screen.orientation && screen.orientation.type) + '/' + window.orientation +
+        '\nouter ' + outerWidth + 'x' + outerHeight + ' vv ' + (window.visualViewport ? Math.round(visualViewport.width) + '@' + visualViewport.scale.toFixed(3) : '-') +
+        ' standalone ' + navigator.standalone +
         '\ninner ' + innerWidth + 'x' + innerHeight + ' pts ' + pts() + ' dpr ' + devicePixelRatio + ' duo ' + document.documentElement.hasAttribute('data-duo') +
         '\n' + m.getAttribute('content');
     };
