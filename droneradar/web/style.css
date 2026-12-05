@@ -1809,13 +1809,17 @@ body.readonly .src-row > .del { display: none; }
    short instead: on an iPhone Duo held sideways that left a black column down
    the right and a black band along the bottom. On a desktop every inset is 0,
    so nothing here moves. */
+/* --sa-k: on the inner screen of an iPhone Duo the page is drawn at the PC width
+   and shrunk (index.html), but env(safe-area-inset-*) still comes in unshrunk
+   points, so the clock overlapped the top bar (82 × 0.669 = 55pt measured).
+   The script sets --sa-k = 1 / scale there; everywhere else it is 1. */
 .topbar {
-  padding-top: max(9px, env(safe-area-inset-top));
-  padding-left: max(14px, env(safe-area-inset-left));
-  padding-right: max(14px, env(safe-area-inset-right));
+  padding-top: max(9px, calc(env(safe-area-inset-top) * var(--sa-k, 1)));
+  padding-left: max(14px, calc(env(safe-area-inset-left) * var(--sa-k, 1)));
+  padding-right: max(14px, calc(env(safe-area-inset-right) * var(--sa-k, 1)));
 }
 .shell {
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: calc(env(safe-area-inset-left) * var(--sa-k, 1));
+  padding-right: calc(env(safe-area-inset-right) * var(--sa-k, 1));
+  padding-bottom: calc(env(safe-area-inset-bottom) * var(--sa-k, 1));
 }
