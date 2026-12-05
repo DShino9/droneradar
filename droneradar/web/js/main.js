@@ -104,9 +104,22 @@ function wire() {
     document.body.classList.toggle("show-visuals", shown);
     gToggle.classList.toggle("on", shown);
     gToggle.setAttribute("aria-pressed", String(shown));
-    localStorage.setItem("dr.graphics", shown ? "1" : "0");
+    localStorage.setItem(gKey(), shown ? "1" : "0");
   };
-  applyGraphics(localStorage.getItem("dr.graphics") !== "0");
+  /* Narrow screens remember the switch separately and start with it off
+     (2026-12-05, 共通 #103). On a phone the visuals and the list swap rather
+     than share, and the desktop default ("on") meant a phone opened onto a
+     full-screen map with the articles nowhere — and the switch itself was
+     scrolled out of sight at the end of the topbar. An iPhone Duo crosses this
+     width when it is opened or closed, so the choice follows the width. */
+  const NARROW = window.matchMedia("(max-width: 980px)");
+  const gKey = () => (NARROW.matches ? "dr.graphics.m" : "dr.graphics");
+  const gWant = () => {
+    const v = localStorage.getItem(gKey());
+    return NARROW.matches ? v === "1" : v !== "0";
+  };
+  applyGraphics(gWant());
+  NARROW.addEventListener("change", () => { applyGraphics(gWant()); renderAll(); });
 
   gToggle.onclick = () => {
     const shown = graphics.classList.contains("hidden");
