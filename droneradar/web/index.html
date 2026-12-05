@@ -29,11 +29,15 @@
     var yoko = landscape(), p = pts();
     var duo = navigator.maxTouchPoints > 0 && s >= 440 && s <= 490 && l >= 650 && l <= 700 &&
               (yoko ? p > 760 : p > 560);
-    var c = base;
+    var c = base, root = document.documentElement;
     if (duo) {
       var w = yoko ? 1280 : 1000;
       var sc = Math.round((p / w) * 10000) / 10000;
       c = 'width=' + w + ', initial-scale=' + sc + ', minimum-scale=' + sc + ', viewport-fit=cover';
+      /* 縮めた分、安全域（時計の帯・角）も縮んで時計にかぶる。CSS 側で 1÷倍率を掛けて戻す */
+      root.style.setProperty('--sa-k', String(Math.round(10000 / sc) / 10000));
+    } else {
+      root.style.removeProperty('--sa-k');
     }
     document.documentElement.toggleAttribute('data-duo', duo);
     if (m.getAttribute('content') !== c) m.setAttribute('content', c);
