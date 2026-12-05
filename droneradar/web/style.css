@@ -1488,7 +1488,9 @@ h3.sec { font-size: 15px; margin: 22px 0 8px; }
   .sidebar .rise-panel,
   .sidebar .nav-sub { display: none !important; }
   .sidebar .nav-item {
-    flex: none; white-space: nowrap; padding: 4px 10px;
+    /* width:auto — the desktop rule's width:100% made every chip as wide as
+       the screen, so the strip showed 「すべて」 and nothing else. */
+    flex: none; width: auto; white-space: nowrap; padding: 4px 10px;
     border-radius: 999px; border: 1px solid var(--border);
     font-size: 13px;
   }
@@ -1539,6 +1541,16 @@ h3.sec { font-size: 15px; margin: 22px 0 8px; }
      globe's own aspect ratio pushed the panel past 500px. */
   body.show-visuals .map-panel .map-body svg,
   body.show-visuals .map-panel svg.globe { max-height: 34vh; }
+}
+
+/* Wide enough to wrap: an iPhone Duo opened and held upright is 669px, and a
+   small tablet is about the same. The bar folds onto a second row there
+   instead of scrolling sideways, so the time range, the language and the
+   地図・動画 switch are all in sight. --topbar is measured by main.js, so the
+   columns below follow the taller bar. */
+@media (min-width: 560px) and (max-width: 980px) and (min-height: 600px) {
+  .topbar { flex-wrap: wrap; overflow: visible; row-gap: 6px; height: auto; }
+  .topbar input[type="search"], .topbar .search input { width: 160px; }
 }
 
 /* Landscape on a phone: about 390px of height for everything. The chips and
