@@ -15,13 +15,22 @@
     if (o) return o.indexOf('landscape') === 0;
     return Math.abs(window.orientation || 0) === 90;
   }
+  /* 測った値（2026-12-06・iOS 27.1 シミュレーター）：Duo は内側で開いても screen が外側の
+     466×678 を返す。だから「Duo か」は screen で、「内側か」は窓の実際の幅（点）で決める。
+     窓の幅は viewport を差し替えると変わるので、visualViewport の幅×倍率で点に戻す。 */
+  function pts() {
+    var v = window.visualViewport;
+    return v ? Math.round(v.width * v.scale) : window.innerWidth;
+  }
   function apply() {
     var s = Math.min(screen.width, screen.height), l = Math.max(screen.width, screen.height);
-    var duo = navigator.maxTouchPoints > 0 && s >= 640 && s <= 720 && l >= 900 && l <= 1000;
+    var yoko = landscape(), p = pts();
+    var duo = navigator.maxTouchPoints > 0 && s >= 440 && s <= 490 && l >= 650 && l <= 700 &&
+              (yoko ? p >= 900 && p <= 1000 : p >= 600 && p <= 720);
     var c = base;
     if (duo) {
-      var yoko = landscape(), w = yoko ? 1280 : 1000;
-      var sc = Math.round(((yoko ? l : s) / w) * 10000) / 10000;
+      var w = yoko ? 1280 : 1000;
+      var sc = Math.round((p / w) * 10000) / 10000;
       c = 'width=' + w + ', initial-scale=' + sc + ', minimum-scale=' + sc + ', viewport-fit=cover';
     }
     document.documentElement.toggleAttribute('data-duo', duo);
@@ -38,7 +47,7 @@
         document.body.appendChild(b); }
       b.textContent = 'n=' + (++n) + ' screen ' + screen.width + 'x' + screen.height +
         ' touch ' + navigator.maxTouchPoints + ' o ' + (screen.orientation && screen.orientation.type) + '/' + window.orientation +
-        '\ninner ' + innerWidth + 'x' + innerHeight + ' dpr ' + devicePixelRatio + ' duo ' + document.documentElement.hasAttribute('data-duo') +
+        '\ninner ' + innerWidth + 'x' + innerHeight + ' pts ' + pts() + ' dpr ' + devicePixelRatio + ' duo ' + document.documentElement.hasAttribute('data-duo') +
         '\n' + m.getAttribute('content');
     };
     setInterval(show, 1000);
@@ -46,6 +55,7 @@
   if (screen.orientation) screen.orientation.addEventListener('change', apply);
   window.addEventListener('orientationchange', apply);
   window.addEventListener('resize', apply);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', apply);
 })();
 </script>
 <title>DroneRadar</title>
