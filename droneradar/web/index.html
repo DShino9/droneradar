@@ -28,6 +28,21 @@
     if (m.getAttribute('content') !== c) m.setAttribute('content', c);
   }
   apply();
+  /* ?duo=dbg の時だけ、決め手の値を隅に出す（実機・シミュレーターで測るため） */
+  if (/[?&]duo=dbg/.test(location.search)) {
+    var n = 0;
+    var show = function () {
+      var b = document.getElementById('duo-dbg');
+      if (!b) { if (!document.body) return; b = document.createElement('div'); b.id = 'duo-dbg';
+        b.style.cssText = 'position:fixed;left:0;bottom:0;z-index:99999;background:#000;color:#0f0;font:14px monospace;padding:6px;white-space:pre';
+        document.body.appendChild(b); }
+      b.textContent = 'n=' + (++n) + ' screen ' + screen.width + 'x' + screen.height +
+        ' touch ' + navigator.maxTouchPoints + ' o ' + (screen.orientation && screen.orientation.type) + '/' + window.orientation +
+        '\ninner ' + innerWidth + 'x' + innerHeight + ' dpr ' + devicePixelRatio + ' duo ' + document.documentElement.hasAttribute('data-duo') +
+        '\n' + m.getAttribute('content');
+    };
+    setInterval(show, 1000);
+  }
   if (screen.orientation) screen.orientation.addEventListener('change', apply);
   window.addEventListener('orientationchange', apply);
   window.addEventListener('resize', apply);
