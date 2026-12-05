@@ -3,6 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* iPhone Duo の内側（さわれる・画面 669×951 前後）だけ、PC と同じ組みを縮めて出す
+   （本人 2026-12-05「縦も横も PC と同じ」・共通 #103）。縦は幅 1000、横は幅 1280。
+   外側（466×678）・iPhone・iPad・PC は device-width のまま。開け閉めと持ち替えで決め直す。 */
+(function () {
+  var m = document.querySelector('meta[name="viewport"]');
+  var base = m.getAttribute('content');
+  function landscape() {
+    var o = screen.orientation && screen.orientation.type;
+    if (o) return o.indexOf('landscape') === 0;
+    return Math.abs(window.orientation || 0) === 90;
+  }
+  function apply() {
+    var s = Math.min(screen.width, screen.height), l = Math.max(screen.width, screen.height);
+    var duo = navigator.maxTouchPoints > 0 && s >= 640 && s <= 720 && l >= 900 && l <= 1000;
+    var c = base;
+    if (duo) {
+      var yoko = landscape(), w = yoko ? 1280 : 1000;
+      var sc = Math.round(((yoko ? l : s) / w) * 10000) / 10000;
+      c = 'width=' + w + ', initial-scale=' + sc + ', minimum-scale=' + sc + ', viewport-fit=cover';
+    }
+    document.documentElement.toggleAttribute('data-duo', duo);
+    if (m.getAttribute('content') !== c) m.setAttribute('content', c);
+  }
+  apply();
+  if (screen.orientation) screen.orientation.addEventListener('change', apply);
+  window.addEventListener('orientationchange', apply);
+  window.addEventListener('resize', apply);
+})();
+</script>
 <title>DroneRadar</title>
 <link rel="stylesheet" href="./style.css">
 </head>
