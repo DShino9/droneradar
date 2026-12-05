@@ -42,8 +42,21 @@
     if (m.getAttribute('content') !== c) m.setAttribute('content', c);
   }
   apply();
-  /* ?duo=dbg の時だけ、決め手の値を隅に出す（実機・シミュレーターで測るため） */
-  if (/[?&]duo=dbg/.test(location.search)) {
+  /* ?duo=dbg の時だけ、決め手の値を隅に出す（実機・シミュレーターで測るため）。
+     ホーム画面から開いたアプリは住所を変えられないので、左上の「DroneRadar」を
+     2 秒長押しすると出し入れできる（端末に覚える） */
+  var dbgOn = /[?&]duo=dbg/.test(location.search);
+  try { dbgOn = dbgOn || localStorage.getItem('dr.duo-dbg') === '1'; } catch (e) {}
+  var pressT = 0;
+  document.addEventListener('touchstart', function (ev) {
+    if (!ev.target.closest || !ev.target.closest('.brand')) return;
+    pressT = setTimeout(function () {
+      try { localStorage.setItem('dr.duo-dbg', dbgOn ? '0' : '1'); } catch (e) {}
+      location.reload();
+    }, 2000);
+  }, { passive: true });
+  document.addEventListener('touchend', function () { clearTimeout(pressT); }, { passive: true });
+  if (dbgOn) {
     var n = 0;
     var show = function () {
       var b = document.getElementById('duo-dbg');
@@ -54,6 +67,8 @@
         ' touch ' + navigator.maxTouchPoints + ' o ' + (screen.orientation && screen.orientation.type) + '/' + window.orientation +
         '\nouter ' + outerWidth + 'x' + outerHeight + ' vv ' + (window.visualViewport ? Math.round(visualViewport.width) + '@' + visualViewport.scale.toFixed(3) : '-') +
         ' standalone ' + navigator.standalone +
+        '\nvvh ' + (window.visualViewport ? Math.round(visualViewport.height) : '-') + ' docH ' + document.documentElement.clientHeight +
+        ' 100vh ' + (function () { var d = document.createElement('div'); d.style.cssText = 'position:fixed;height:100vh;width:1px;visibility:hidden'; document.body.appendChild(d); var h = d.offsetHeight; d.remove(); return h; })() +
         '\ninner ' + innerWidth + 'x' + innerHeight + ' win ' + win().w + 'x' + win().h + ' dpr ' + devicePixelRatio + ' duo ' + document.documentElement.hasAttribute('data-duo') +
         '\n' + m.getAttribute('content');
     };
