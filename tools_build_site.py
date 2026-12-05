@@ -144,7 +144,7 @@ HEAD = """
      with all its furniture rather than the app-like window every other build
      has. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="DroneRadar">
 <link rel="apple-touch-icon" href="./icon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/icon-192.png">
