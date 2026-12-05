@@ -1802,3 +1802,20 @@ body.readonly #refresh,
 body.readonly .src-add,
 body.readonly .src-row > .toggle,
 body.readonly .src-row > .del { display: none; }
+
+/* Full screen on a phone (共通 #103, 2026-12-05). The page runs to every edge
+   (viewport-fit=cover, status bar translucent) and only the controls step in
+   from the clock and the corners. With an opaque status bar iOS cut the page
+   short instead: on an iPhone Duo held sideways that left a black column down
+   the right and a black band along the bottom. On a desktop every inset is 0,
+   so nothing here moves. */
+.topbar {
+  padding-top: max(9px, env(safe-area-inset-top));
+  padding-left: max(14px, env(safe-area-inset-left));
+  padding-right: max(14px, env(safe-area-inset-right));
+}
+.shell {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+}
