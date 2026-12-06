@@ -60,12 +60,25 @@
      値が変わるたび・知らせが来るたびに時刻つきで端末に書き残し（dr.duo-log・新しい 40 行）、
      開き直しても前の回の流れが読めるようにする */
   var T0 = Date.now(), lastSig = '';
+  /* 100vh・安全域・中身の下端（.shell）も控える。回した後に下へ帯が残る件を測るため */
+  function probe() {
+    if (!document.body) return '';
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:100vh;visibility:hidden;' +
+      'padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+    document.body.appendChild(d);
+    var cs = getComputedStyle(d), r = ' vh' + d.offsetHeight + ' sa' + [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].map(parseFloat).join('/');
+    d.remove();
+    var sh = document.querySelector('.shell');
+    if (sh) { var b = sh.getBoundingClientRect(); r += ' shell' + Math.round(b.top) + '-' + Math.round(b.bottom); }
+    return r;
+  }
   function dlog(tag) {
     if (!dbgOn) return;
     var vv = window.visualViewport;
     var sig = 'o' + outerWidth + 'x' + outerHeight + ' i' + innerWidth + 'x' + innerHeight +
       ' vv' + (vv ? Math.round(vv.width) + 'x' + Math.round(vv.height) + '@' + vv.scale.toFixed(3) : '-') +
-      ' ' + (screen.orientation && screen.orientation.type || '') + ' ' + (m.getAttribute('content').split(',')[0]);
+      ' ' + (screen.orientation && screen.orientation.type || '') + ' ' + (m.getAttribute('content').split(',')[0]) + probe();
     if (tag === 'tick' && sig === lastSig) return;
     lastSig = sig;
     try {
