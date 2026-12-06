@@ -73,6 +73,7 @@
     if (sh) { var b = sh.getBoundingClientRect(); r += ' shell' + Math.round(b.top) + '-' + Math.round(b.bottom); }
     var sb = document.querySelector('.sidebar');
     if (sb) r += ' sb' + Math.round(sb.getBoundingClientRect().height);
+    r += ' tb' + (document.documentElement.style.getPropertyValue('--topbar') || '-');
     return r;
   }
   function dlog(tag) {
@@ -128,12 +129,12 @@
     dlog(ev && ev.type ? 'ev:' + ev.type : 'ev');
     if (ev && ev.type !== 'vv-resize') nudged = 0;
     clearTimeout(t0); t0 = setTimeout(function () { apply(); dlog('apply'); }, 120);
-    clearTimeout(t1); t1 = setTimeout(settle, 600);
+    clearTimeout(t1); t1 = setTimeout(settle, 1500);
   }
   if (screen.orientation) screen.orientation.addEventListener('change', later);
   window.addEventListener('orientationchange', later);
   window.addEventListener('resize', later);
-  if (window.visualViewport) visualViewport.addEventListener('resize', function () { dlog('ev:vv-resize'); clearTimeout(t1); t1 = setTimeout(settle, 600); });
+  if (window.visualViewport) visualViewport.addEventListener('resize', function () { dlog('ev:vv-resize'); clearTimeout(t1); t1 = setTimeout(settle, 1500); });
 })();
 </script>
 <title>DroneRadar</title>

@@ -70,6 +70,14 @@ function wire() {
 
   syncTopbarHeight();
   window.addEventListener("resize", syncTopbarHeight);
+  // The bar's own height also changes without a window resize: on the iPhone
+  // Duo home-screen app the clock-band inset (82 -> 0) lands after the last
+  // resize of a rotation, so --topbar kept the portrait 169px and every column
+  // came up 114px short with sky showing underneath (common #103).
+  if (window.ResizeObserver) {
+    const bar = document.querySelector(".topbar");
+    if (bar) new ResizeObserver(syncTopbarHeight).observe(bar);
+  }
   setupLedDrag();
   setupCalendarPager();
   $("#search").oninput = (e) => { S.filter.q = e.target.value; S.limit = 40; renderAll(); };
