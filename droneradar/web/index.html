@@ -110,31 +110,14 @@
   }
   /* 持ち替え・開け閉めの知らせは続けて来るので、まとめて1回だけ決め直す */
   var t0 = 0;
-  /* 試し（dr.duo-nudge=1 の時だけ）：回し終わっても頁の高さ×倍率が窓に足りない時、
-     viewport を書き直して決め直させる */
-  var nudgeOn = false, nudged = 0, t1 = 0;
-  try { nudgeOn = localStorage.getItem('dr.duo-nudge') === '1'; } catch (e) {}
-  function settle() {
-    var vv = window.visualViewport;
-    if (!nudgeOn || !vv || !document.documentElement.hasAttribute('data-duo') || nudged >= 2) return;
-    var gapH = outerHeight - innerHeight * vv.scale, gapW = outerWidth - innerWidth * vv.scale;
-    if (Math.abs(gapH) < 2 && Math.abs(gapW) < 2) return;
-    nudged++;
-    var c = m.getAttribute('content');
-    dlog('nudge gapH' + Math.round(gapH) + ' gapW' + Math.round(gapW));
-    m.setAttribute('content', c.replace(/initial-scale=[0-9.]+/, function (x) { return x + '1'; }));
-    setTimeout(function () { m.setAttribute('content', c); dlog('nudged'); }, 50);
-  }
   function later(ev) {
     dlog(ev && ev.type ? 'ev:' + ev.type : 'ev');
-    if (ev && ev.type !== 'vv-resize') nudged = 0;
     clearTimeout(t0); t0 = setTimeout(function () { apply(); dlog('apply'); }, 120);
-    clearTimeout(t1); t1 = setTimeout(settle, 1500);
   }
   if (screen.orientation) screen.orientation.addEventListener('change', later);
   window.addEventListener('orientationchange', later);
   window.addEventListener('resize', later);
-  if (window.visualViewport) visualViewport.addEventListener('resize', function () { dlog('ev:vv-resize'); clearTimeout(t1); t1 = setTimeout(settle, 1500); });
+  if (window.visualViewport) visualViewport.addEventListener('resize', function () { dlog('ev:vv-resize'); });
 })();
 </script>
 <title>DroneRadar</title>
