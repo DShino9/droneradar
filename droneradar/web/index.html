@@ -39,6 +39,19 @@
       root.style.removeProperty('--sa-k');
     }
     document.documentElement.toggleAttribute('data-duo', duo);
+    /* 時計の帯の横まで使う（共通 #103）：ホーム画面から開いた Duo の内側の縦だけ。
+       ?duoobi=1 で強制（試し台。PC の窓では倍率が無いので、縦長で幅 700 超なら幅÷669 を倍率に見立てる） */
+    var sa = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+    var force = /[?&]duoobi=1/.test(location.search);
+    var obi = (duo && sa && !yoko) || force;
+    root.classList.toggle('duo-obi', obi);
+    if (obi) {
+      var k = duo ? Math.round(10000 / sc) / 10000 :
+        (window.innerWidth > 700 && window.innerHeight > window.innerWidth ? window.innerWidth / 669 : 1);
+      root.style.setProperty('--obi-k', String(Math.round(k * 10000) / 10000));
+    } else {
+      root.style.removeProperty('--obi-k');
+    }
     if (m.getAttribute('content') !== c) m.setAttribute('content', c);
   }
   apply();

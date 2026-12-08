@@ -1823,3 +1823,18 @@ body.readonly .src-row > .del { display: none; }
   padding-right: calc(env(safe-area-inset-right) * var(--sa-k, 1));
   padding-bottom: calc(env(safe-area-inset-bottom) * var(--sa-k, 1));
 }
+/* 時計の帯の横まで使う（共通 #103・本人 2026-12-08「帯の下まで描く」）。
+   Duo の内側の縦持ちで、ホーム画面から開いた時だけ <html class="duo-obi">（index.html）。
+   時計の文字は右上（上 27〜65・左 550〜641 点）にしか無いので、上の帯を時計と同じ段に上げ、
+   上は 22 点・右は 136 点だけ空ける。頁を縮めているので --obi-k（1÷倍率）を掛けて点に合わせる。
+   横持ち・外側・Safari の中・PC・iPad には付かないので、そこは1画素も動かない。 */
+html.duo-obi .topbar {
+  padding-top: calc(22px * var(--obi-k, 1));
+  padding-right: max(14px, calc(136px * var(--obi-k, 1)));
+  /* 時計の分だけ幅が減る（縦 1000 では元から「1か月」が切れ「英語」が隠れていた）。
+     1段に詰めず、狭い画面と同じく折り返して釦を全部見せる。2段目も時計より左に収まる */
+  flex-wrap: wrap; overflow: visible; row-gap: 6px; height: auto;
+}
+/* 釦の塊は縮めない（縮むと折り返さずに中が切れる）。絞り込みの欄だけ残りを埋める */
+html.duo-obi .topbar > * { flex-shrink: 0; }
+html.duo-obi .topbar #search { flex: 1 0 160px; }
