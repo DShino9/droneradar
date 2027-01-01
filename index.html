@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DroneRadar</title>
+<script>
+/* 前の住所から今の住所へ。この端末に付けた★があれば、一度だけ持っていく。
+   前の頁が端末に残した控え（service worker）も片付ける。 */
+(function () {
+  var saki = "https://ds9.d-shino.workers.dev/radar/" + location.search, h = location.hash;
+  try {
+    if (!localStorage.getItem("droneradar.hikkoshi")) {
+      var b = JSON.parse(localStorage.getItem("droneradar.bookmarks") || "[]");
+      if (b.length) h = "#hikkoshi=" + encodeURIComponent(JSON.stringify(b.slice(-1500)));
+      localStorage.setItem("droneradar.hikkoshi", "1");
+    }
+  } catch (e) {}
+  var iku = function () { location.replace(saki + h); };
+  var kata = [];
+  try {
+    if (navigator.serviceWorker) kata.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+      return Promise.all(rs.filter(function (r) { return /\/droneradar\/$/.test(r.scope); }).map(function (r) { return r.unregister(); }));
+    }));
+    if (window.caches) kata.push(caches.keys().then(function (ks) {
+      return Promise.all(ks.filter(function (k) { return k.indexOf("droneradar-") === 0; }).map(function (k) { return caches.delete(k); }));
+    }));
+  } catch (e) {}
+  setTimeout(iku, 1500);
+  Promise.all(kata).then(iku, iku);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=https://ds9.d-shino.workers.dev/radar/"></noscript>
+<link rel="canonical" href="https://ds9.d-shino.workers.dev/radar/">
+</head>
+<body style="font:17px/1.8 -apple-system,sans-serif;text-align:center;padding:3em 1em;background:#0a1420;color:#dfe8f0">
+<p>DroneRadar を開いています。</p>
+<p><a style="color:#7cc4ff" href="https://ds9.d-shino.workers.dev/radar/">開かないときは、ここを押してください</a></p>
+</body>
+</html>
